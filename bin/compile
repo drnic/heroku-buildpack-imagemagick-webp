@@ -51,14 +51,24 @@ function vendor() {
 
 echo "Vendoring binaries" | arrow
 
-if [[ "$STACK" == "heroku-22" ]]; then
-  vendor "${ROOT_DIR}/build/imagemagick-heroku-22.tar.gz" "$BUILD_DIR/vendor/imagemagick"
-elif [[ "$STACK" == "heroku-20" ]]; then
-  vendor "${ROOT_DIR}/build/imagemagick-heroku-20.tar.gz" "$BUILD_DIR/vendor/imagemagick"
-else
-  echo "Unsupported stack: $STACK"
+ARCH=$(dpkg --print-architecture 2>/dev/null || uname -m)
+TARBALL=""
+# Prefer an architecture-specific build (e.g. heroku-24-arm64), else the default amd64 build
+for candidate in "imagemagick-${STACK}-${ARCH}.tar.gz" "imagemagick-${STACK}.tar.gz"; do
+  if [[ -f "${ROOT_DIR}/build/${candidate}" ]]; then
+    TARBALL="${ROOT_DIR}/build/${candidate}"
+    break
+  fi
+done
+
+if [[ -z "$TARBALL" || ( "$TARBALL" == *"${STACK}.tar.gz" && "$ARCH" != "amd64" && "$ARCH" != "x86_64" ) ]]; then
+  echo "Unsupported stack/architecture: ${STACK} (${ARCH})"
+  echo "Supported builds:"
+  ls "${ROOT_DIR}/build" | sed 's/^imagemagick-/  /; s/\.tar\.gz$//'
   exit 1
 fi
+
+vendor "$TARBALL" "$BUILD_DIR/vendor/imagemagick"
 
 echo "Configuring build environment" | arrow
 

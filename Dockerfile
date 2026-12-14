@@ -1,5 +1,11 @@
-FROM heroku/heroku:20-build
+# Build with: ./build.sh <stack version>, e.g. ./build.sh 24
+ARG STACK_VERSION=24
+FROM heroku/heroku:${STACK_VERSION}-build
+ARG STACK_VERSION
 ARG DEBIAN_FRONTEND=noninteractive
+
+# heroku-24+ build images default to a non-root user
+USER root
 
 # See env vars below to update package versions
 # * $LIBIMAGEMAGICK_VERSION
@@ -72,5 +78,5 @@ RUN cd /usr/src/imagemagick \
   && rm -rf build \
   && mkdir build \
   && tar czf \
-  /usr/src/imagemagick/build/imagemagick-heroku-20.tar.gz bin include lib etc share
+  /usr/src/imagemagick/build/imagemagick-heroku-${STACK_VERSION}.tar.gz bin include lib etc share
 CMD ["tail", "-f", "/dev/null"]
