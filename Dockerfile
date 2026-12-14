@@ -13,8 +13,11 @@ USER root
 # * $LIBHIEF_VERSION
 # * $LIBDE265_VERSION
 
+# libheif-dev stopped pulling in the codec -dev packages on heroku-26. Without
+# them libheif builds with no HEIC decoder/encoder, so list them explicitly.
 RUN apt-get update && apt-get install -y \
   autoconf automake libtool pkg-config \
+  libde265-dev libx265-dev libaom-dev libdav1d-dev \
   libheif-dev libjpeg-dev libpng-dev libtiff-dev libgif-dev libomp-dev
 
 # https://github.com/strukturag/libde265/releases
