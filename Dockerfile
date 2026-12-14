@@ -14,6 +14,7 @@ USER root
 # * $LIBDE265_VERSION
 
 RUN apt-get update && apt-get install -y \
+  autoconf automake libtool pkg-config \
   libheif-dev libjpeg-dev libpng-dev libtiff-dev libgif-dev libomp-dev
 
 # https://github.com/strukturag/libde265/releases
