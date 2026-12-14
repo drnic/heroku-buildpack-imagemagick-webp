@@ -72,9 +72,17 @@ vendor "$TARBALL" "$BUILD_DIR/vendor/imagemagick"
 
 echo "Configuring build environment" | arrow
 
+# ImageMagick was built with a different prefix, so it needs to be told where its
+# XML config files are. An app can override them with its own files in .magick/
+magick_configure_path() {
+  local app_dir="$1"
+  local magick_dir="$app_dir/vendor/imagemagick"
+  echo "$app_dir/.magick:$magick_dir/etc/ImageMagick-7:$magick_dir/share/ImageMagick-7"
+}
+
 cat <<EOF >export
 export MAGICK_HOME="$BUILD_DIR/vendor/imagemagick"
-export MAGICK_CONFIGURE_PATH="/app/.magick"
+export MAGICK_CONFIGURE_PATH="$(magick_configure_path "$BUILD_DIR")"
 export PATH="/app/bin:$PATH:\$PATH"
 export LD_LIBRARY_PATH="\$LD_LIBRARY_PATH:$LD_LIBRARY_PATH"
 export LIBRARY_PATH="\$LIBRARY_PATH:$LIBRARY_PATH"
@@ -87,8 +95,8 @@ echo "Building runtime environment" | arrow
 mkdir -p $BUILD_DIR/.profile.d
 
 cat <<EOF >$BUILD_DIR/.profile.d/$BUILDPACK_NAME.sh
-export MAGICK_HOME="$BUILD_DIR/vendor/imagemagick"
-export MAGICK_CONFIGURE_PATH="/app/.magick"
+export MAGICK_HOME="/app/vendor/imagemagick"
+export MAGICK_CONFIGURE_PATH="$(magick_configure_path /app)"
 export PATH="/app/bin:${PATH//$BUILD_DIR//app}:\$PATH"
 export LD_LIBRARY_PATH="\$LD_LIBRARY_PATH:${LD_LIBRARY_PATH//$BUILD_DIR//app}"
 export LIBRARY_PATH="\$LIBRARY_PATH:${LIBRARY_PATH//$BUILD_DIR//app}"
