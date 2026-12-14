@@ -41,7 +41,7 @@ RUN curl -L https://github.com/strukturag/libheif/releases/download/v$LIBHIEF_VE
 ENV LIBWEBP_VERSION=1.4.0
 
 RUN cd /opt \
-  &&   curl -L http://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-$LIBWEBP_VERSION.tar.gz | tar zx \
+  &&   curl -L https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-$LIBWEBP_VERSION.tar.gz | tar zx \
   && cd libwebp-$LIBWEBP_VERSION \
   && ./configure  \
   && make \
@@ -69,7 +69,7 @@ RUN cd /usr/src/ \
   && make install
 
 # Additional copy of libwebp that will be included in the .tar.gz for Heroku
-RUN curl -L http://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-$LIBWEBP_VERSION.tar.gz | tar zx \
+RUN curl -L https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-$LIBWEBP_VERSION.tar.gz | tar zx \
   && cd libwebp-$LIBWEBP_VERSION \
   && ./configure --prefix=/usr/src/imagemagick \
   && make \
