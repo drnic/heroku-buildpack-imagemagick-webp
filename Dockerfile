@@ -1,5 +1,11 @@
-FROM heroku/heroku:20-build
+# Build with: ./build.sh <stack version>, e.g. ./build.sh 24
+ARG STACK_VERSION=24
+FROM heroku/heroku:${STACK_VERSION}-build
+ARG STACK_VERSION
 ARG DEBIAN_FRONTEND=noninteractive
+
+# heroku-24+ build images default to a non-root user
+USER root
 
 # See env vars below to update package versions
 # * $LIBIMAGEMAGICK_VERSION
@@ -7,7 +13,11 @@ ARG DEBIAN_FRONTEND=noninteractive
 # * $LIBHIEF_VERSION
 # * $LIBDE265_VERSION
 
+# libheif-dev stopped pulling in the codec -dev packages on heroku-26. Without
+# them libheif builds with no HEIC decoder/encoder, so list them explicitly.
 RUN apt-get update && apt-get install -y \
+  autoconf automake libtool pkg-config \
+  libde265-dev libx265-dev libaom-dev libdav1d-dev \
   libheif-dev libjpeg-dev libpng-dev libtiff-dev libgif-dev libomp-dev
 
 # https://github.com/strukturag/libde265/releases
@@ -34,7 +44,7 @@ RUN curl -L https://github.com/strukturag/libheif/releases/download/v$LIBHIEF_VE
 ENV LIBWEBP_VERSION=1.4.0
 
 RUN cd /opt \
-  &&   curl -L http://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-$LIBWEBP_VERSION.tar.gz | tar zx \
+  &&   curl -L https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-$LIBWEBP_VERSION.tar.gz | tar zx \
   && cd libwebp-$LIBWEBP_VERSION \
   && ./configure  \
   && make \
@@ -54,15 +64,14 @@ RUN ldconfig /usr/src/imagemagick/lib/
 ENV IMAGEMAGICK_VERSION=7.1.1-30
 
 RUN cd /usr/src/ \
-  && wget https://github.com/ImageMagick/ImageMagick/archive/refs/tags/$IMAGEMAGICK_VERSION.tar.gz \
-  && tar xf $IMAGEMAGICK_VERSION.tar.gz \
+  && curl -fL https://github.com/ImageMagick/ImageMagick/archive/refs/tags/$IMAGEMAGICK_VERSION.tar.gz | tar zx \
   && cd ImageMagick-7* \
   && ./configure --with-heic=yes --with-webp=yes --prefix=/usr/src/imagemagick \
   && make \
   && make install
 
 # Additional copy of libwebp that will be included in the .tar.gz for Heroku
-RUN curl -L http://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-$LIBWEBP_VERSION.tar.gz | tar zx \
+RUN curl -L https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-$LIBWEBP_VERSION.tar.gz | tar zx \
   && cd libwebp-$LIBWEBP_VERSION \
   && ./configure --prefix=/usr/src/imagemagick \
   && make \
@@ -72,5 +81,5 @@ RUN cd /usr/src/imagemagick \
   && rm -rf build \
   && mkdir build \
   && tar czf \
-  /usr/src/imagemagick/build/imagemagick-heroku-20.tar.gz bin include lib etc share
+  /usr/src/imagemagick/build/imagemagick-heroku-${STACK_VERSION}.tar.gz bin include lib etc share
 CMD ["tail", "-f", "/dev/null"]

@@ -1,8 +1,8 @@
-# Heroku 20 + 22 buildpack for Imagemagick 7.1, webp, and heif
+# Heroku 20, 22, 24 + 26 buildpack for Imagemagick 7.1, webp, and heif
 
 This is a [Heroku buildpack](http://devcenter.heroku.com/articles/buildpacks) for vendoring the ImageMagick with WebP and HEIF support binaries into your project.
 
-This buildpack works with BOTH [Heroku stack](https://devcenter.heroku.com/articles/stack) `heroku-20` and `heroku-22`.
+This buildpack works with the [Heroku stacks](https://devcenter.heroku.com/articles/stack) `heroku-20`, `heroku-22`, `heroku-24` and `heroku-26` (amd64).
 
 ## Usage
 
@@ -27,11 +27,11 @@ And add it into your `app.json`:
 
 ## Sample apps and demonstration
 
-See folder `test/sample_app` for an example app and instructions for deploying it to `heroku-22` or `heroku-20` stacks.
+See folder `test/sample_app` for an example app and instructions for deploying it to each supported stack.
 
 ## How it works?
 
-When you use this buildpack it unpacks a pre-built `build/imagemagick.tar.gz` file into your Heroku application's `/./vendor` folder and sets up the relevant environment variables.
+When you use this buildpack it unpacks the pre-built `build/imagemagick-$STACK.tar.gz` file for your app's stack into your Heroku application's `/./vendor` folder and sets up the relevant environment variables.
 
 If you were to run a Heroku `bash` session you can investigate the dependencies:
 
@@ -57,13 +57,17 @@ Compiler: gcc (11.4)
 
 To update the dependencies you have the following steps:
 
-1. Update the `Dockerfile`
-2. Re-build the `build/imagemagick.tar.gz` file
+1. Update the versions in the `Dockerfile` (one file is shared by all stacks)
+2. Re-build the `build/imagemagick-heroku-<version>.tar.gz` files
 
     ```plain
+    ./build.sh 26
+    ./build.sh 24
     ./build.sh 22
     ./build.sh 20
     ```
+
+    To add a new stack, run `./build.sh <version>`; `bin/compile` picks up any `build/imagemagick-heroku-<version>.tar.gz` automatically. An architecture-specific build can be added as `build/imagemagick-heroku-<version>-arm64.tar.gz`.
 
 3. Git the changes, including the tar.gz file, and push to your fork
 4. Purge your Heroku application's cache
