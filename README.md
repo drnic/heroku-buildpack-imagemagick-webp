@@ -31,7 +31,7 @@ See folder `test/sample_app` for an example app and instructions for deploying i
 
 ## How it works?
 
-When you use this buildpack it unpacks the pre-built `build/imagemagick-$STACK.tar.gz` file for your app's stack into your Heroku application's `/./vendor` folder and sets up the relevant environment variables.
+The buildpack unpacks the pre-built `build/imagemagick-$STACK.tar.gz` file for your app's stack into your application's `vendor` folder. It then sets the relevant environment variables.
 
 If you were to run a Heroku `bash` session you can investigate the dependencies:
 
@@ -49,8 +49,8 @@ Compiler: gcc (11.4)
 ~ $ dwebp -version
 1.4.0
 
-~ $ heif-info -h
- heif-info  libheif version: 1.15.2
+~ $ heif-info --version
+1.23.7
 ```
 
 ## Build script
@@ -63,11 +63,11 @@ To update the dependencies you have the following steps:
     ```plain
     ./build.sh 26
     ./build.sh 24
-    ./build.sh 22
-    ./build.sh 20
     ```
 
-    To add a new stack, run `./build.sh <version>`; `bin/compile` picks up any `build/imagemagick-heroku-<version>.tar.gz` automatically. An architecture-specific build can be added as `build/imagemagick-heroku-<version>-arm64.tar.gz`.
+    The `heroku-22` and `heroku-20` files are frozen at libheif 1.15.2 and libde265 1.0.15. Do not re-build them.
+
+    To add a new stack, run `./build.sh <version>`. `bin/compile` picks up any `build/imagemagick-heroku-<version>.tar.gz` automatically. An architecture-specific build can be added as `build/imagemagick-heroku-<version>-arm64.tar.gz`.
 
 3. Git the changes, including the tar.gz file, and push to your fork
 4. Purge your Heroku application's cache

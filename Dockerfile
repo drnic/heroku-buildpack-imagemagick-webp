@@ -15,30 +15,48 @@ USER root
 
 # libheif-dev stopped pulling in the codec -dev packages on heroku-26. Without
 # them libheif builds with no HEIC decoder/encoder, so list them explicitly.
+# The CMake files in libaom-dev refer to files that Ubuntu does not package with it
+# (aomdec, libyuv, libwebm). Remove them so libheif finds libaom with pkg-config.
 RUN apt-get update && apt-get install -y \
-  autoconf automake libtool pkg-config \
-  libde265-dev libx265-dev libaom-dev libdav1d-dev \
-  libheif-dev libjpeg-dev libpng-dev libtiff-dev libgif-dev libomp-dev
+  autoconf automake libtool pkg-config cmake \
+  libde265-dev libx265-dev libaom-dev \
+  libheif-dev libjpeg-dev libpng-dev libtiff-dev libgif-dev libomp-dev \
+  && rm -rf /usr/lib/*/cmake/AOM
 
 # https://github.com/strukturag/libde265/releases
-ENV LIBDE265_VERSION=1.0.15
+ENV LIBDE265_VERSION=1.1.3
 
-RUN curl -L https://github.com/strukturag/libde265/releases/download/v$LIBDE265_VERSION/libde265-$LIBDE265_VERSION.tar.gz | tar zx \
+RUN curl -fL https://github.com/strukturag/libde265/releases/download/v$LIBDE265_VERSION/libde265-$LIBDE265_VERSION.tar.gz | tar zx \
   && cd libde265-$LIBDE265_VERSION \
-  && ./autogen.sh \
-  && ./configure --prefix=/usr/src/imagemagick \
-  && make \
-  && make install
+  && cmake -S . -B build \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=/usr/src/imagemagick \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DENABLE_SDL=OFF \
+  && cmake --build build --parallel 4 \
+  && cmake --install build
 
 # https://github.com/strukturag/libheif/releases
-ENV LIBHIEF_VERSION=1.15.2
+ENV LIBHIEF_VERSION=1.23.7
 
-RUN curl -L https://github.com/strukturag/libheif/releases/download/v$LIBHIEF_VERSION/libheif-$LIBHIEF_VERSION.tar.gz | tar zx \
+# Codecs are linked in rather than loaded as plugins, because the plugin directory
+# is an absolute path that does not exist on a dyno. PKG_CONFIG_PATH and
+# CMAKE_PREFIX_PATH select the libde265 built above over the Ubuntu package.
+RUN curl -fL https://github.com/strukturag/libheif/releases/download/v$LIBHIEF_VERSION/libheif-$LIBHIEF_VERSION.tar.gz | tar zx \
   && cd libheif-$LIBHIEF_VERSION \
-  && ./autogen.sh \
-  && ./configure --prefix=/usr/src/imagemagick \
-  && make \
-  && make install
+  && PKG_CONFIG_PATH=/usr/src/imagemagick/lib/pkgconfig cmake -S . -B build \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=/usr/src/imagemagick \
+    -DCMAKE_PREFIX_PATH=/usr/src/imagemagick \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DENABLE_PLUGIN_LOADING=OFF \
+    -DWITH_X264=OFF \
+    -DWITH_OpenH264_DECODER=OFF \
+    -DWITH_GDK_PIXBUF=OFF \
+    -DBUILD_TESTING=OFF \
+    -DBUILD_DOCUMENTATION=OFF \
+  && cmake --build build --parallel 4 \
+  && cmake --install build
 
 # https://github.com/webmproject/libwebp/tags
 ENV LIBWEBP_VERSION=1.4.0
