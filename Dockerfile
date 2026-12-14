@@ -61,8 +61,7 @@ RUN ldconfig /usr/src/imagemagick/lib/
 ENV IMAGEMAGICK_VERSION=7.1.1-30
 
 RUN cd /usr/src/ \
-  && wget https://github.com/ImageMagick/ImageMagick/archive/refs/tags/$IMAGEMAGICK_VERSION.tar.gz \
-  && tar xf $IMAGEMAGICK_VERSION.tar.gz \
+  && curl -fL https://github.com/ImageMagick/ImageMagick/archive/refs/tags/$IMAGEMAGICK_VERSION.tar.gz | tar zx \
   && cd ImageMagick-7* \
   && ./configure --with-heic=yes --with-webp=yes --prefix=/usr/src/imagemagick \
   && make \
