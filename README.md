@@ -1,8 +1,14 @@
-# Heroku 20, 22, 24 + 26 buildpack for Imagemagick 7.1, webp, and heif
+# Heroku 22, 24 + 26 buildpack for Imagemagick 7.1, webp, and heif
 
 This is a [Heroku buildpack](http://devcenter.heroku.com/articles/buildpacks) for vendoring the ImageMagick with WebP and HEIF support binaries into your project.
 
-This buildpack works with the [Heroku stacks](https://devcenter.heroku.com/articles/stack) `heroku-20`, `heroku-22`, `heroku-24` and `heroku-26` (amd64).
+This buildpack works with the [Heroku stacks](https://devcenter.heroku.com/articles/stack) `heroku-22`, `heroku-24` and `heroku-26` (amd64).
+
+The buildpack no longer supports `heroku-20`, because Heroku ended support for that stack in April 2025. If an app must stay on `heroku-20`, pin the buildpack URL to the last commit with a `heroku-20` build:
+
+```plain
+https://github.com/drnic/heroku-buildpack-imagemagick-webp#850360d
+```
 
 ## Usage
 
@@ -65,7 +71,7 @@ To update the dependencies you have the following steps:
     ./build.sh 24
     ```
 
-    The `heroku-22` and `heroku-20` files are frozen at libheif 1.15.2 and libde265 1.0.15. Do not re-build them.
+    The `heroku-22` file is frozen at libheif 1.15.2 and libde265 1.0.15. Do not re-build it.
 
     To add a new stack, run `./build.sh <version>`. `bin/compile` picks up any `build/imagemagick-heroku-<version>.tar.gz` automatically. An architecture-specific build can be added as `build/imagemagick-heroku-<version>-arm64.tar.gz`.
 
