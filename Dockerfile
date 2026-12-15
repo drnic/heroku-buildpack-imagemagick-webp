@@ -79,7 +79,7 @@ ENV LD_LIBRARY_PATH="/usr/src/imagemagick/lib:$LD_LIBRARY_PATH"
 RUN ldconfig /usr/src/imagemagick/lib/
 
 # https://github.com/ImageMagick/Website/blob/main/ChangeLog.md
-ENV IMAGEMAGICK_VERSION=7.1.1-30
+ENV IMAGEMAGICK_VERSION=7.1.2-38
 
 RUN cd /usr/src/ \
   && curl -fL https://github.com/ImageMagick/ImageMagick/archive/refs/tags/$IMAGEMAGICK_VERSION.tar.gz | tar zx \
