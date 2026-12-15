@@ -45,12 +45,12 @@ If you were to run a Heroku `bash` session you can investigate the dependencies:
 $ heroku run -a <appname> bash
 
 ~ $ convert -version
-Version: ImageMagick 7.1.1-30 Q16-HDRI x86_64 babe7ad2f:20240407 https://imagemagick.org
+Version: ImageMagick 7.1.2-38 Q16-HDRI x86_64 2de4aad3f:20261213 https://imagemagick.org
 Copyright: (C) 1999 ImageMagick Studio LLC
-License: https://imagemagick.org/script/license.php
+License: https://imagemagick.org/license/
 Features: Cipher DPC HDRI OpenMP(4.5)
 Delegates (built-in): bzlib djvu fontconfig freetype heic jbig jng jp2 jpeg lcms lqr lzma openexr png tiff webp x xml zip zlib zstd
-Compiler: gcc (11.4)
+Compiler: gcc (13.3)
 
 ~ $ dwebp -version
 1.4.0
@@ -71,7 +71,7 @@ To update the dependencies you have the following steps:
     ./build.sh 24
     ```
 
-    The `heroku-22` file is frozen at libheif 1.15.2 and libde265 1.0.15. Do not re-build it.
+    The `heroku-22` file is frozen at ImageMagick 7.1.1-30, libheif 1.15.2 and libde265 1.0.15. Do not re-build it.
 
     To add a new stack, run `./build.sh <version>`. `bin/compile` picks up any `build/imagemagick-heroku-<version>.tar.gz` automatically. An architecture-specific build can be added as `build/imagemagick-heroku-<version>-arm64.tar.gz`.
 
